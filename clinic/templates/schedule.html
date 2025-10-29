@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Schedule{% endblock %}
+{% block content %}
+<div class="modal fade" id="edit" tabindex="-1" role="dialog" aria-labelledby="edit" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- сюда динамически загрузится форма -->
+        </div>
+    </div>
+</div>
+
+{% if not user.is_nurse %}
+<button type="button"
+        class="btn btn-primary"
+        data-toggle="modal"
+        data-target="#edit"
+        data-remote="{% url 'health:add_appointment' %}">
+    Add an Appointment
+</button>
+
+    <br />
+{% endif %}
+<hr>
+{% include 'error.html' %}
+
+{% if schedule_future %}
+    <table class="table table-bordered table-striped">
+        <legend>Upcoming appointments for {% include 'user_link.html' %}</legend>
+        {% include 'appointment_table.html' with schedule=schedule_future editable=True %}
+    </table>
+{% else %}
+    <h3 class="text-center">No upcoming appointments.</h3>
+{% endif %}
+
+<hr>
+{% if schedule_past %}
+    <table class="table table-bordered table-striped">
+        <legend>Past appointments for {% include 'user_link.html' %}</legend>
+        {% include 'appointment_table.html' with schedule=schedule_past editable=False %}
+    </table>
+{% else %}
+    <h3 class="text-center">No past appointments.</h3>
+{% endif %}
+
+<hr>
+
+<script>
+$(function () {
+  // Загружает содержимое по data-remote в #edit .modal-content
+  $('[data-toggle="modal"]').on('click', function(e) {
+    var url = $(this).data('remote');
+    var target = $(this).data('target');
+    if (url && target) {
+      $(target + ' .modal-content').load(url, function() {
+        $(target).modal('show');
+      });
+    }
+  });
+
+  // После закрытия очищаем содержимое, чтобы не наслаивалось
+  $('#edit').on('hidden.bs.modal', function () {
+    $(this).removeData('bs.modal');
+    $(this).find('.modal-content').html('');
+  });
+});
+</script>
+
+{% endblock %}
